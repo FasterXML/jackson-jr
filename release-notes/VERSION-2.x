@@ -11,6 +11,11 @@ Modules:
 === Releases ===
 ------------------------------------------------------------------------
 
+2.24.0 (not yet released)
+
+#229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
+ (fix contributed by @david-d25)
+
 2.23.0 (07-Nov-2026)
 
 #223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
