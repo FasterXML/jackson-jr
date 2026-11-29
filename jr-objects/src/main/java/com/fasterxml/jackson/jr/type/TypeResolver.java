@@ -25,7 +25,12 @@ public class TypeResolver implements Serializable
     
     // // Pre-created instances
 
-    private final static ResolvedType TYPE_OBJECT =
+    /**
+     * Shared resolved type for {@link java.lang.Object}.
+     *
+     * @since 2.24
+     */
+    public final static ResolvedType TYPE_OBJECT =
         new ResolvedType(Object.class, /* no super-class*/ null,
                 null, null);
 
