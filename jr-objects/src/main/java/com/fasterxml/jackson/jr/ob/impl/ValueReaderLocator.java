@@ -548,6 +548,6 @@ public class ValueReaderLocator
         if (index < params.size()) {
             return params.get(index);
         }
-        return _typeResolver.resolve(TypeBindings.emptyBindings(), Object.class);
+        return TypeResolver.TYPE_OBJECT;
     }
 }
