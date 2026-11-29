@@ -101,3 +101,9 @@ Oleg Tsvetkov (@Hekzory)
   never returns when an element isn't an array
  (2.23.0)
 
+David (@david-d25)
+
+* Contributed fix for #229: `JSON.beanFrom(Map.class, ...)` fails with
+  `IndexOutOfBoundsException`
+ (2.24.0)
+
