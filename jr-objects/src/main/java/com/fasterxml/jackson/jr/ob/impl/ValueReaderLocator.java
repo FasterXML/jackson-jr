@@ -331,8 +331,7 @@ public class ValueReaderLocator
     protected ValueReader collectionReader(Class<?> contextType, Type collectionType)
     {
         ResolvedType t = _typeResolver.resolve(_bindings(contextType), collectionType);
-        List<ResolvedType> params = t.typeParametersFor(Collection.class);
-        return collectionReader(t.erasedType(), params.get(0));
+        return collectionReader(t.erasedType(), _typeParameter(t, Collection.class, 0));
     }
 
     protected ValueReader collectionReader(Class<?> collectionType, ResolvedType valueType)
@@ -340,11 +339,9 @@ public class ValueReaderLocator
         final Class<?> rawValueType = valueType.erasedType();
         final ValueReader valueReader;
         if (Collection.class.isAssignableFrom(rawValueType)) {
-            List<ResolvedType> params = valueType.typeParametersFor(Collection.class);
-            valueReader = collectionReader(rawValueType, params.get(0));
+            valueReader = collectionReader(rawValueType, _typeParameter(valueType, Collection.class, 0));
         } else if (Map.class.isAssignableFrom(rawValueType)) {
-            List<ResolvedType> params = valueType.typeParametersFor(Map.class);
-            valueReader = mapReader(rawValueType, params.get(1));
+            valueReader = mapReader(rawValueType, _typeParameter(valueType, Map.class, 1));
         } else {
             valueReader = findReader(rawValueType);
         }
@@ -362,8 +359,7 @@ public class ValueReaderLocator
     protected ValueReader mapReader(Class<?> contextType, Type mapType)
     {
         ResolvedType t = _typeResolver.resolve(_bindings(contextType), mapType);
-        List<ResolvedType> params = t.typeParametersFor(Map.class);
-        return mapReader(t.erasedType(), params.get(1));
+        return mapReader(t.erasedType(), _typeParameter(t, Map.class, 1));
     }
 
     protected ValueReader mapReader(Class<?> mapType, ResolvedType valueType)
@@ -371,11 +367,9 @@ public class ValueReaderLocator
         final Class<?> rawValueType = valueType.erasedType();
         final ValueReader valueReader;
         if (Collection.class.isAssignableFrom(rawValueType)) {
-            List<ResolvedType> params = valueType.typeParametersFor(Collection.class);
-            valueReader = collectionReader(rawValueType, params.get(0));
+            valueReader = collectionReader(rawValueType, _typeParameter(valueType, Collection.class, 0));
         } else if (Map.class.isAssignableFrom(rawValueType)) {
-            List<ResolvedType> params = valueType.typeParametersFor(Map.class);
-            valueReader = mapReader(rawValueType, params.get(1));
+            valueReader = mapReader(rawValueType, _typeParameter(valueType, Map.class, 1));
         } else {
             valueReader = findReader(rawValueType);
         }
@@ -545,5 +539,15 @@ public class ValueReaderLocator
             return TypeBindings.emptyBindings();
         }
         return TypeBindings.create(ctxt, (ResolvedType[]) null);
+    }
+
+    // [jackson-jr#229]: raw `Map`/`Collection` have no type parameters,
+    // so their contents are read as untyped values (as if declared with `Object`)
+    private ResolvedType _typeParameter(ResolvedType type, Class<?> genericType, int index) {
+        List<ResolvedType> params = type.typeParametersFor(genericType);
+        if (index < params.size()) {
+            return params.get(index);
+        }
+        return _typeResolver.resolve(TypeBindings.emptyBindings(), Object.class);
     }
 }
