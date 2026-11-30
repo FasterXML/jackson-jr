@@ -11,9 +11,30 @@ Modules:
 === Releases ===
 ------------------------------------------------------------------------
 
-3.3.0 (not yet released)
+3.3.1 (not yet released)
 
-No changes since 3.1
+#229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
+ (fix contributed by @david-d25)
+
+3.3.0 (07-Nov-2026)
+
+#223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
+  isn't an array
+ (reported, fix contributed by Oleg T)
+
+3.2.5 (not yet released)
+
+#223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
+  isn't an array
+ (reported, fix contributed by Oleg T)
+
+3.2.4 (18-Oct-2026)
+
+No changes since 3.2.3
+
+3.2.3 (21-Sep-2026)
+
+No changes since 3.2.2
 
 3.2.2 (14-Aug-2026)
 
@@ -23,6 +44,25 @@ No changes since 3.2.1
 3.2.0 (08-Jun-2026)
 
 No changes since 3.1
+
+3.1.10 (not yet released)
+
+#229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
+ (fix contributed by @david-d25)
+
+3.1.9 (24-Nov-2026)
+
+#223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
+  isn't an array
+ (reported, fix contributed by Oleg T)
+
+3.1.8 (17-Oct-2026)
+
+No changes since 3.1.7
+
+3.1.7 (21-Sep-2026)
+
+No changes since 3.1.6
 
 3.1.6 (14-Aug-2026)
 

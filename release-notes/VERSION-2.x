@@ -11,6 +11,37 @@ Modules:
 === Releases ===
 ------------------------------------------------------------------------
 
+2.24.0 (not yet released)
+
+#229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
+ (fix contributed by @david-d25)
+
+2.23.0 (07-Nov-2026)
+
+#223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
+  isn't an array
+ (reported, fix contributed by Oleg T)
+
+2.22.4 (17-Oct-2026)
+2.22.3 (21-Sep-2026)
+2.22.2 (16-Aug-2026)
+2.22.1 (07-Jul-2026)
+2.22.0 (31-May-2026)
+
+No changes since 2.21
+
+2.21.9 (24-Nov-2026)
+2.21.8 (17-Oct-2026)
+2.21.7 (21-Sep-2026)
+2.21.6 (14-Aug-2026)
+2.21.5 (06-Jul-2026)
+2.21.4 (28-May-2026)
+2.21.3 (28-Apr-2026)
+2.21.2 (20-Mar-2026)
+2.21.1 (22-Feb-2026)
+
+No changes since 2.21.0
+
 2.21.0 (18-Jan-2026)
 
 #176: Cannot Deserialize JSON with `@JsonProperty` annotated Record fields
@@ -20,6 +51,7 @@ Modules:
 #210: Support reading `boolean[]`/`short[]`/`float[]` values
  (fix by @cowtowncoder, w/ Claude code)
 
+2.20.2 (19-Jan-2026)
 2.20.1 (30-Oct-2025)
 
 No changes since 2.20.0
@@ -50,6 +82,13 @@ No changes since 2.19.0
 - Update Retrofit2 dep from 2.9 to 2.11
 - Fix `retrofit2` module deps to Retrofit/OkHttp libraries
 
+2.18.12 (17-Oct-2026)
+2.18.11 (20-Sep-2026)
+2.18.10 (15-Aug-2026)
+2.18.9 (07-Jul-2026)
+2.18.8 (28-May-2026)
+2.18.7 (24-Apr-2026)
+2.18.6 (22-Feb-2026)
 2.18.5 (27-Oct-2025)
 2.18.4 (06-May-2025)
 2.18.3 (28-Feb-2025)
