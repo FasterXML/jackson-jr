@@ -14,6 +14,7 @@ import java.util.stream.LongStream;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.core.JsonTokenId;
+import com.fasterxml.jackson.core.exc.InputCoercionException;
 import com.fasterxml.jackson.jr.ob.JSONObjectException;
 import com.fasterxml.jackson.jr.ob.api.ValueReader;
 
@@ -156,10 +157,18 @@ public class SimpleValueReader extends ValueReader
             return p.getValueAsDouble();
 
         case SER_NUMBER_BYTE:
-            return (byte) p.getValueAsInt();
-            
+            // `Byte` and `Short` share their type id with the primitives, so
+            // only the class tells whether `null` is a valid value
+            if (p.hasToken(JsonToken.VALUE_NULL) && !_valueType.isPrimitive()) {
+                return null;
+            }
+            return _readByte(p);
+
         case SER_NUMBER_SHORT:
-            return (short) p.getValueAsInt();
+            if (p.hasToken(JsonToken.VALUE_NULL) && !_valueType.isPrimitive()) {
+                return null;
+            }
+            return _readShort(p);
         case SER_NUMBER_INTEGER_WRAPPER:
             if (p.hasToken(JsonToken.VALUE_NULL)) {
                 return null;
@@ -208,6 +217,9 @@ public class SimpleValueReader extends ValueReader
             break;
 
         case SER_CHAR:
+            if (p.hasToken(JsonToken.VALUE_NULL) && !_valueType.isPrimitive()) {
+                return null;
+            }
             {
                 String str = p.getValueAsString();
                 return (str == null || str.isEmpty()) ? ' ' : str.charAt(0);
@@ -290,6 +302,30 @@ public class SimpleValueReader extends ValueReader
     /* Read methods for scalars
     /**********************************************************************
      */
+
+    // @since 2.24
+    protected byte _readByte(JsonParser p) throws IOException {
+        int value = p.getValueAsInt();
+        // Same range as `JsonParser.getByteValue()`: values up to 255 are
+        // accepted too, since they also map to a unique `byte`
+        if (value < Byte.MIN_VALUE || value > 255) {
+            throw new InputCoercionException(p,
+                    String.format("Numeric value (%s) out of range of Java byte", p.getText()),
+                    p.currentToken(), Byte.TYPE);
+        }
+        return (byte) value;
+    }
+
+    // @since 2.24
+    protected short _readShort(JsonParser p) throws IOException {
+        int value = p.getValueAsInt();
+        if (value < Short.MIN_VALUE || value > Short.MAX_VALUE) {
+            throw new InputCoercionException(p,
+                    String.format("Numeric value (%s) out of range of Java short", p.getText()),
+                    p.currentToken(), Short.TYPE);
+        }
+        return (short) value;
+    }
 
     protected byte[] _readBinary(JsonParser p) throws IOException {
         // [jackson-jr#107]: should allow null
@@ -483,7 +519,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_NUMBER_FLOAT:
             case JsonTokenId.ID_NUMBER_INT:
             case JsonTokenId.ID_NULL:
-                builder.add((short) p.getValueAsInt());
+                builder.add(_readShort(p));
                 break;
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
