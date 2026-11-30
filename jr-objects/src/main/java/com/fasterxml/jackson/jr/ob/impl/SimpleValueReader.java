@@ -322,9 +322,13 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected int[] _readIntArray(JsonParser p) throws IOException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!p.hasToken(JsonToken.START_ARRAY)) {
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
         }
+        p.nextToken();
 
         final IntStream.Builder builder = IntStream.builder();
         int t = p.currentTokenId();
@@ -355,9 +359,13 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected long[] _readLongArray(JsonParser p) throws IOException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!p.hasToken(JsonToken.START_ARRAY)) {
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
         }
+        p.nextToken();
 
         final LongStream.Builder builder = LongStream.builder();
         int t = p.currentTokenId();
@@ -398,9 +406,13 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected double[] _readDoubleArray(JsonParser p) throws IOException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!p.hasToken(JsonToken.START_ARRAY)) {
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
         }
+        p.nextToken();
 
         final DoubleStream.Builder builder = DoubleStream.builder();
         int t = p.currentTokenId();
@@ -431,9 +443,13 @@ public class SimpleValueReader extends ValueReader
 
     // @since 2.21
     protected boolean[] _readBooleanArray(JsonParser p) throws IOException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!p.hasToken(JsonToken.START_ARRAY)) {
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
         }
+        p.nextToken();
 
         int t = p.currentTokenId();
 
@@ -465,9 +481,13 @@ public class SimpleValueReader extends ValueReader
 
     // @since 2.21
     protected short[] _readShortArray(JsonParser p) throws IOException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!p.hasToken(JsonToken.START_ARRAY)) {
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
         }
+        p.nextToken();
 
         int t = p.currentTokenId();
 
@@ -499,9 +519,13 @@ public class SimpleValueReader extends ValueReader
 
     // @since 2.21
     protected float[] _readFloatArray(JsonParser p) throws IOException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!p.hasToken(JsonToken.START_ARRAY)) {
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
         }
+        p.nextToken();
 
         int t = p.currentTokenId();
 

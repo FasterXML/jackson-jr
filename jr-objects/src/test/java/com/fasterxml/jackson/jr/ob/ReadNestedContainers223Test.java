@@ -151,9 +151,9 @@ public class ReadNestedContainers223Test extends TestBase
     @Test
     public void testEndOfInputAfterFirstElement() throws Exception {
         _verifyFails(() -> JSON.std.listOfFrom(int[].class, "[5]"),
-                "Unexpected end-of-input");
+                "should get START_ARRAY");
         _verifyFails(() -> JSON.std.arrayOfFrom(int[].class, "[5]"),
-                "Unexpected end-of-input");
+                "should get START_ARRAY");
     }
 
     @Test
