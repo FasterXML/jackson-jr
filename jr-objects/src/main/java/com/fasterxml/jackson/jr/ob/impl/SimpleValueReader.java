@@ -136,7 +136,15 @@ public class SimpleValueReader extends ValueReader
         case SER_CHARACTER_SEQUENCE:
             return p.getValueAsString();
         case SER_CHAR_ARRAY:
-            return p.getValueAsString().toCharArray();
+            if (p.hasToken(JsonToken.VALUE_NULL)) {
+                return null;
+            }
+            String chars = p.getValueAsString();
+            if (chars == null) {
+                throw JSONObjectException.from(p,
+                        "Unexpected token "+p.currentToken()+" when reading char[]");
+            }
+            return chars.toCharArray();
         case SER_BYTE_ARRAY:
             return _readBinary(p);
 
