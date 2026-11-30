@@ -14,6 +14,7 @@ Modules:
 2.24.0 (not yet released)
 
 #227: Preserve null `char[]` elements and report unexpected JSON tokens
+  (fix contributed by @yumingjs)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
 
