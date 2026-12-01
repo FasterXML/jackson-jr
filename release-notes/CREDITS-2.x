@@ -109,4 +109,7 @@ David (@david-d25)
 * Contributed fix for #226: Reading `List<int[]>` or `int[][]` fails on `null`
   elements, misleading error for scalar elements
  (2.24.0)
+* Contributed fix for #237: Read `null` as `null` for `Byte`, `Short` and
+  `Character`; fail on out-of-range `byte` and `short` values
+ (2.24.0)
 
