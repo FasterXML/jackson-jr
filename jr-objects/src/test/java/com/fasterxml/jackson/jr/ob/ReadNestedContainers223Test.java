@@ -126,6 +126,10 @@ public class ReadNestedContainers223Test extends TestBase
                 "Unexpected token VALUE_NUMBER_INT; should get START_ARRAY");
         _verifyFails(() -> JSON.std.listOfFrom(String[].class, "[5]"),
                 "Unexpected token VALUE_NUMBER_INT; should get START_ARRAY");
+        _verifyFails(() -> JSON.std.listOfFrom(int[].class, "[5]"),
+                "Unexpected token VALUE_NUMBER_INT; should get START_ARRAY");
+        _verifyFails(() -> JSON.std.arrayOfFrom(int[].class, "[5]"),
+                "Unexpected token VALUE_NUMBER_INT; should get START_ARRAY");
     }
 
     /*
@@ -140,20 +144,12 @@ public class ReadNestedContainers223Test extends TestBase
                 "Unexpected end-of-input");
         _verifyFails(() -> GREEDY_JSON.arrayOfFrom(Greedy.class, "[1]"),
                 "Unexpected end-of-input");
-        // Above fail right after the first element; these after later ones
+        // Above fail right after the first element (only greedy readers can
+        // consume the closing END_ARRAY, since [jackson-jr#226]); these after later ones
         _verifyFails(() -> GREEDY_JSON.listOfFrom(Greedy.class, "[1,2,3]"),
                 "Unexpected end-of-input");
         _verifyFails(() -> GREEDY_JSON.arrayOfFrom(Greedy.class, "[1,2,3]"),
                 "Unexpected end-of-input");
-    }
-
-    // Not hanging, but used to call element reader with no current token
-    @Test
-    public void testEndOfInputAfterFirstElement() throws Exception {
-        _verifyFails(() -> JSON.std.listOfFrom(int[].class, "[5]"),
-                "should get START_ARRAY");
-        _verifyFails(() -> JSON.std.arrayOfFrom(int[].class, "[5]"),
-                "should get START_ARRAY");
     }
 
     @Test

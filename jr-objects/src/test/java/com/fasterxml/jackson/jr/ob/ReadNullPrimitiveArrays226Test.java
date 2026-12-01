@@ -21,6 +21,22 @@ public class ReadNullPrimitiveArrays226Test extends TestBase {
         public List<long[]> items;
     }
 
+    static class PrimitiveArrays {
+        public int[] ints = { 1 };
+        public long[] longs = { 1L };
+        public double[] doubles = { 1.0 };
+        public float[] floats = { 1.0f };
+        public short[] shorts = { 1 };
+        public boolean[] booleans = { true };
+        public char[] chars = { 'a' };
+    }
+
+    // All primitive array types handled by `SimpleValueReader`
+    private final static Class<?>[] ARRAY_TYPES = {
+            int[].class, long[].class, double[].class, float[].class,
+            short[].class, boolean[].class, char[].class
+    };
+
     @Test
     public void testListOfNullIntArray() throws Exception {
         ListOfIntArrays result = JSON.std.beanFrom(ListOfIntArrays.class, a2q("{'items':[null]}"));
@@ -58,5 +74,78 @@ public class ReadNullPrimitiveArrays226Test extends TestBase {
         assertEquals(2, result.items.size());
         assertArrayEquals(new int[]{1703, 100500}, result.items.get(0));
         assertArrayEquals(new int[]{42}, result.items.get(1));
+    }
+
+    // Null elements, for every primitive array type
+    @Test
+    public void testNullElementsForAllArrayTypes() throws Exception {
+        for (Class<?> type : ARRAY_TYPES) {
+            List<?> list = JSON.std.listOfFrom(type, "[null]");
+            assertEquals(Collections.singletonList(null), list, "List of "+type.getSimpleName());
+            Object[] array = JSON.std.arrayOfFrom(type, "[null]");
+            assertEquals(1, array.length, "Array of "+type.getSimpleName());
+            assertNull(array[0], "Array of "+type.getSimpleName());
+        }
+    }
+
+    // Non-array scalar elements, for every primitive array type except `char[]`
+    // (which binds from a String)
+    @Test
+    public void testScalarElementsForAllArrayTypes() {
+        for (Class<?> type : ARRAY_TYPES) {
+            if (type == char[].class) {
+                continue;
+            }
+            JSONObjectException e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.listOfFrom(type, "[1337]"),
+                    "List of "+type.getSimpleName());
+            verifyException(e, "Unexpected token VALUE_NUMBER_INT; should get START_ARRAY");
+            e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.arrayOfFrom(type, "[true]"),
+                    "Array of "+type.getSimpleName());
+            verifyException(e, "Unexpected token VALUE_TRUE; should get START_ARRAY");
+        }
+    }
+
+    @Test
+    public void testNullRootValueForAllArrayTypes() throws Exception {
+        for (Class<?> type : ARRAY_TYPES) {
+            assertNull(JSON.std.beanFrom(type, "null"), type.getSimpleName());
+        }
+    }
+
+    @Test
+    public void testNullPropertiesForAllArrayTypes() throws Exception {
+        PrimitiveArrays result = JSON.std.beanFrom(PrimitiveArrays.class,
+                a2q("{'ints':null,'longs':null,'doubles':null,'floats':null,"
+                        +"'shorts':null,'booleans':null,'chars':null}"));
+        assertNull(result.ints);
+        assertNull(result.longs);
+        assertNull(result.doubles);
+        assertNull(result.floats);
+        assertNull(result.shorts);
+        assertNull(result.booleans);
+        assertNull(result.chars);
+    }
+
+    @Test
+    public void testCharArrayFromString() throws Exception {
+        PrimitiveArrays result = JSON.std.beanFrom(PrimitiveArrays.class, a2q("{'chars':'xyz'}"));
+        assertArrayEquals("xyz".toCharArray(), result.chars);
+        List<char[]> list = JSON.std.listOfFrom(char[].class, a2q("['ab',null]"));
+        assertEquals(2, list.size());
+        assertArrayEquals("ab".toCharArray(), list.get(0));
+        assertNull(list.get(1));
+    }
+
+    // `char[]` binds from a String, so an Array is an error (used to fail with NPE)
+    @Test
+    public void testCharArrayFromArray() {
+        JSONObjectException e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.beanFrom(PrimitiveArrays.class, a2q("{'chars':['a']}")));
+        verifyException(e, "Can only bind `char[]` from String value");
+        e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.listOfFrom(char[].class, a2q("[['a']]")));
+        verifyException(e, "Can only bind `char[]` from String value");
     }
 }
