@@ -106,4 +106,7 @@ David (@david-d25)
 * Contributed fix for #229: `JSON.beanFrom(Map.class, ...)` fails with
   `IndexOutOfBoundsException`
  (2.24.0)
+* Contributed fix for #226: Reading `List<int[]>` or `int[][]` fails on `null`
+  elements, misleading error for scalar elements
+ (2.24.0)
 
