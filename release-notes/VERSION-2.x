@@ -13,6 +13,9 @@ Modules:
 
 2.24.0 (not yet released)
 
+#226: Reading `List<int[]>` or `int[][]` fails on `null` elements, misleading
+  error for scalar elements
+ (fix contributed by @david-d25)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
 
