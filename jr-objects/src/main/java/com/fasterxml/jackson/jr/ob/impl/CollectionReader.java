@@ -33,11 +33,13 @@ public class CollectionReader extends ValueReader
 
     @Override
     public Object readNext(JSONReader r, JsonParser p) throws IOException {
-        if (p.nextToken() != JsonToken.START_ARRAY) {
+        p.nextToken();
+        if (!p.isExpectedStartArrayToken()) {
             if (p.hasToken(JsonToken.VALUE_NULL)) {
                 return null;
             }
-            throw JSONObjectException.from(p, "Unexpected token "+p.currentToken()+"; should get START_ARRAY");
+            throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY",
+                    p.currentToken());
         }
         CollectionBuilder b = r._collectionBuilder(_collectionType);
         if (p.nextToken() == JsonToken.END_ARRAY) {
@@ -56,7 +58,7 @@ public class CollectionReader extends ValueReader
         
     @Override
     public Object read(JSONReader r, JsonParser p) throws IOException {
-        if (!p.hasToken(JsonToken.START_ARRAY)) {
+        if (!p.isExpectedStartArrayToken()) {
             if (p.hasToken(JsonToken.VALUE_NULL)) {
                 return null;
             }

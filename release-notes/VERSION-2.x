@@ -13,9 +13,15 @@ Modules:
 
 2.24.0 (not yet released)
 
-#227: Preserve null `char[]` elements and report unexpected JSON tokens
-  (fix contributed by @yumingjs)
+#226: Reading `List<int[]>` or `int[][]` fails on `null` elements, misleading
+  error for scalar elements
+ (fix contributed by @david-d25)
+#227: Add regression coverage for null `char[]` elements and unexpected JSON tokens
+  (tests contributed by @yumingjs)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
+ (fix contributed by @david-d25)
+#237: Read `null` as `null` for `Byte`, `Short` and `Character`; fail on
+  out-of-range `byte` and `short` values
  (fix contributed by @david-d25)
 
 2.23.0 (07-Nov-2026)

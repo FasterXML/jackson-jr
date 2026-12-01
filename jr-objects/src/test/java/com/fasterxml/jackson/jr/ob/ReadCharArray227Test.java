@@ -26,6 +26,7 @@ class ReadCharArray227Test extends TestBase
     void rejectsArrayElementWithTokenError() {
         JSONObjectException e = assertThrows(JSONObjectException.class,
                 () -> JSON.std.beanFrom(Bean.class, a2q("{'values':[[]]}")));
-        verifyException(e, "Unexpected token START_ARRAY");
+        verifyException(e, "Can only bind `char[]` from scalar value");
+        verifyException(e, "JSON Array");
     }
 }

@@ -227,7 +227,7 @@ public class JSONReader
         if (t == JsonToken.VALUE_NULL) {
             return null;
         }
-        if (t != JsonToken.START_ARRAY) {
+        if (!_parser.isExpectedStartArrayToken()) {
             throw JSONObjectException.from(_parser,
                     "Can not read a List: expect to see START_ARRAY ('['), instead got: "+ValueReader._tokenDesc(_parser));
         }
@@ -245,7 +245,7 @@ public class JSONReader
         if (t == JsonToken.VALUE_NULL) {
             return null;
         }
-        if (t != JsonToken.START_ARRAY) {
+        if (!_parser.isExpectedStartArrayToken()) {
             throw JSONObjectException.from(_parser,
                     "Can not read an array: expect to see START_ARRAY ('['), instead got: "+ValueReader._tokenDesc(_parser));
         }
@@ -276,7 +276,7 @@ public class JSONReader
         if (t == JsonToken.VALUE_NULL) {
             return null;
         }
-        if (t != JsonToken.START_ARRAY) {
+        if (!_parser.isExpectedStartArrayToken()) {
             throw JSONObjectException.from(_parser,
                     "Can not read an array: expect to see START_ARRAY ('['), instead got: "+ValueReader._tokenDesc(_parser));
         }
@@ -298,7 +298,7 @@ public class JSONReader
         if (t == JsonToken.VALUE_NULL) {
             return null;
         }
-        if (t != JsonToken.START_ARRAY) {
+        if (!_parser.isExpectedStartArrayToken()) {
             throw JSONObjectException.from(_parser,
                     "Can not read a List: expect to see START_ARRAY ('['), instead got: "+ValueReader._tokenDesc(_parser));
         }

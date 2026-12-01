@@ -23,7 +23,8 @@ public class ArrayReader extends ValueReader
 
     @Override
     public Object readNext(JSONReader r, JsonParser p) throws IOException {
-        if (p.nextToken() != JsonToken.START_ARRAY) {
+        p.nextToken();
+        if (!p.isExpectedStartArrayToken()) {
             if (p.hasToken(JsonToken.VALUE_NULL)) {
                 return null;
             }
@@ -48,7 +49,7 @@ public class ArrayReader extends ValueReader
     
     @Override
     public Object read(JSONReader r, JsonParser p) throws IOException {
-        if (!p.hasToken(JsonToken.START_ARRAY)) {
+        if (!p.isExpectedStartArrayToken()) {
             if (p.hasToken(JsonToken.VALUE_NULL)) {
                 return null;
             }
