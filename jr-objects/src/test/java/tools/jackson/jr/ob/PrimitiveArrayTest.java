@@ -2,10 +2,16 @@ package tools.jackson.jr.ob;
 
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.core.Base64Variant;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.core.JsonTokenId;
+import tools.jackson.core.util.JsonParserDelegate;
 import tools.jackson.jr.testutil.failure.JacksonTestFailureExpected;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public class PrimitiveArrayTest extends TestBase
@@ -54,6 +60,65 @@ public class PrimitiveArrayTest extends TestBase
             fail("Should not pass");
         } catch (JSONObjectException e) {
             verifyException(e, "Can only bind `byte[]` from Binary value");
+        }
+    }
+
+    // Native binary (as exposed by binary formats like Smile or CBOR)
+    // is reported as VALUE_EMBEDDED_OBJECT; used to be rejected
+    @Test
+    public void testByteArrayReadFromNativeBinary() throws Exception {
+        final byte[] input = new byte[]{1, 2, 3, 127, -128};
+        try (JsonParser p = new NativeBinaryParser(JSON.std.createParser("0"), input)) {
+            assertArrayEquals(input, JSON.std.beanFrom(byte[].class, p));
+        }
+    }
+
+    // Embedded object that is not binary should give a binding error
+    @Test
+    public void testByteArrayReadFromNonBinaryEmbedded() throws Exception {
+        try (JsonParser p = new NativeBinaryParser(JSON.std.createParser("0"), "text")) {
+            JSONObjectException e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.beanFrom(byte[].class, p));
+            verifyException(e, "Can only bind `byte[]` from Binary value");
+        }
+    }
+
+    // Errors for invalid elements should include location
+    @Test
+    public void testInvalidElementErrorHasLocation() {
+        for (Class<?> type : new Class<?>[] { int[].class, long[].class, double[].class,
+                float[].class, short[].class, boolean[].class }) {
+            JSONObjectException e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.beanFrom(type, "[{}]"), type.getSimpleName());
+            verifyException(e, "element of `"+type.getSimpleName()+"`");
+            verifyException(e, "[Source:");
+        }
+    }
+
+    // Exposes a single embedded value, as binary format parsers do
+    static class NativeBinaryParser extends JsonParserDelegate {
+        private final Object _data;
+
+        NativeBinaryParser(JsonParser p, Object data) {
+            super(p);
+            _data = data;
+        }
+
+        @Override
+        public JsonToken currentToken() { return JsonToken.VALUE_EMBEDDED_OBJECT; }
+
+        @Override
+        public int currentTokenId() { return JsonTokenId.ID_EMBEDDED_OBJECT; }
+
+        @Override
+        public boolean hasToken(JsonToken t) { return t == JsonToken.VALUE_EMBEDDED_OBJECT; }
+
+        @Override
+        public Object getEmbeddedObject() { return _data; }
+
+        @Override
+        public byte[] getBinaryValue(Base64Variant b64variant) {
+            throw new IllegalStateException("Should use getEmbeddedObject()");
         }
     }
 
