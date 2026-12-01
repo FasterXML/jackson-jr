@@ -11,6 +11,7 @@ import com.fasterxml.jackson.jr.testutil.failure.JacksonTestFailureExpected;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public class PrimitiveArrayTest extends TestBase
@@ -72,11 +73,33 @@ public class PrimitiveArrayTest extends TestBase
         }
     }
 
-    // Exposes a single native binary value, as binary format parsers do
-    static class NativeBinaryParser extends JsonParserDelegate {
-        private final byte[] _data;
+    // Embedded object that is not binary should give a binding error
+    @Test
+    public void testByteArrayReadFromNonBinaryEmbedded() throws Exception {
+        try (JsonParser p = new NativeBinaryParser(JSON.std.createParser("0"), "text")) {
+            JSONObjectException e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.beanFrom(byte[].class, p));
+            verifyException(e, "Can only bind `byte[]` from Binary value");
+        }
+    }
 
-        NativeBinaryParser(JsonParser p, byte[] data) {
+    // Errors for invalid elements should include location
+    @Test
+    public void testInvalidElementErrorHasLocation() {
+        for (Class<?> type : new Class<?>[] { int[].class, long[].class, double[].class,
+                float[].class, short[].class, boolean[].class }) {
+            JSONObjectException e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.beanFrom(type, "[{}]"), type.getSimpleName());
+            verifyException(e, "element of `"+type.getSimpleName()+"`");
+            verifyException(e, "line: 1, column: 2");
+        }
+    }
+
+    // Exposes a single embedded value, as binary format parsers do
+    static class NativeBinaryParser extends JsonParserDelegate {
+        private final Object _data;
+
+        NativeBinaryParser(JsonParser p, Object data) {
             super(p);
             _data = data;
         }
@@ -94,7 +117,9 @@ public class PrimitiveArrayTest extends TestBase
         public Object getEmbeddedObject() { return _data; }
 
         @Override
-        public byte[] getBinaryValue(Base64Variant b64variant) { return _data; }
+        public byte[] getBinaryValue(Base64Variant b64variant) {
+            throw new IllegalStateException("Should use getEmbeddedObject()");
+        }
     }
 
     // Special: char[] is serialized as a String

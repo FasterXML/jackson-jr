@@ -296,14 +296,19 @@ public class SimpleValueReader extends ValueReader
         if (p.hasToken(JsonToken.VALUE_NULL)) {
             return null;
         }
-        // For now (2.20) expect binary value (base64-encoded text or
-        // native binary):
-        if (p.hasToken(JsonToken.VALUE_STRING)
-                || p.hasToken(JsonToken.VALUE_EMBEDDED_OBJECT)) {
+        // Expect binary value: base64-encoded text, or native binary
+        // (embedded object that is a `byte[]`)
+        if (p.hasToken(JsonToken.VALUE_STRING)) {
             // [jackson-jr#107]: should allow base64-encoded binary
             return p.getBinaryValue();
         }
-        throw new JSONObjectException(
+        if (p.hasToken(JsonToken.VALUE_EMBEDDED_OBJECT)) {
+            Object ob = p.getEmbeddedObject();
+            if (ob instanceof byte[]) {
+                return (byte[]) ob;
+            }
+        }
+        throw JSONObjectException.from(p,
                 "Can only bind `byte[]` from Binary value (base64-encoded String or native Binary); not from "+
                 _tokenDesc(p));
     }
@@ -378,7 +383,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `int` element of `int[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `int` element of `int[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -411,7 +416,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `long` element of `long[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `long` element of `long[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -453,7 +458,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `double` element of `double[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `double` element of `double[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -487,7 +492,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `boolean` element of `boolean[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `boolean` element of `boolean[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -521,7 +526,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `short` element of `short[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `short` element of `short[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -555,7 +560,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `float` element of `float[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `float` element of `float[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
