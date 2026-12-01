@@ -299,7 +299,7 @@ public class SimpleValueReader extends ValueReader
         // For now (2.20) expect binary value (base64-encoded text or
         // native binary):
         if (p.hasToken(JsonToken.VALUE_STRING)
-                || p.hasToken(JsonToken.VALUE_STRING)) {
+                || p.hasToken(JsonToken.VALUE_EMBEDDED_OBJECT)) {
             // [jackson-jr#107]: should allow base64-encoded binary
             return p.getBinaryValue();
         }
@@ -313,10 +313,11 @@ public class SimpleValueReader extends ValueReader
         if (p.hasToken(JsonToken.VALUE_NULL)) {
             return null;
         }
+        // Any scalar value (String, Number, Boolean) is accepted as text
         String str = p.getValueAsString();
         if (str == null) {
-            throw new JSONObjectException("Can only bind `char[]` from String value; not from "
-                    +_tokenDesc(p));
+            throw JSONObjectException.from(p, "Can only bind `char[]` from scalar value"
+                    +" (String, Number or Boolean); not from "+_tokenDesc(p));
         }
         return str.toCharArray();
     }

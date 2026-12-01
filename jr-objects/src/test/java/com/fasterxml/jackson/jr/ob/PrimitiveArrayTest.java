@@ -2,6 +2,11 @@ package com.fasterxml.jackson.jr.ob;
 
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.Base64Variant;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.JsonTokenId;
+import com.fasterxml.jackson.core.util.JsonParserDelegate;
 import com.fasterxml.jackson.jr.testutil.failure.JacksonTestFailureExpected;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -55,6 +60,41 @@ public class PrimitiveArrayTest extends TestBase
         } catch (JSONObjectException e) {
             verifyException(e, "Can only bind `byte[]` from Binary value");
         }
+    }
+
+    // Native binary (as exposed by binary formats like Smile or CBOR)
+    // is reported as VALUE_EMBEDDED_OBJECT; used to be rejected
+    @Test
+    public void testByteArrayReadFromNativeBinary() throws Exception {
+        final byte[] input = new byte[]{1, 2, 3, 127, -128};
+        try (JsonParser p = new NativeBinaryParser(JSON.std.createParser("0"), input)) {
+            assertArrayEquals(input, JSON.std.beanFrom(byte[].class, p));
+        }
+    }
+
+    // Exposes a single native binary value, as binary format parsers do
+    static class NativeBinaryParser extends JsonParserDelegate {
+        private final byte[] _data;
+
+        NativeBinaryParser(JsonParser p, byte[] data) {
+            super(p);
+            _data = data;
+        }
+
+        @Override
+        public JsonToken currentToken() { return JsonToken.VALUE_EMBEDDED_OBJECT; }
+
+        @Override
+        public int currentTokenId() { return JsonTokenId.ID_EMBEDDED_OBJECT; }
+
+        @Override
+        public boolean hasToken(JsonToken t) { return t == JsonToken.VALUE_EMBEDDED_OBJECT; }
+
+        @Override
+        public Object getEmbeddedObject() { return _data; }
+
+        @Override
+        public byte[] getBinaryValue(Base64Variant b64variant) { return _data; }
     }
 
     // Special: char[] is serialized as a String

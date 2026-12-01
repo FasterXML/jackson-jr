@@ -138,14 +138,24 @@ public class ReadNullPrimitiveArrays226Test extends TestBase {
         assertNull(list.get(1));
     }
 
-    // `char[]` binds from a String, so an Array is an error (used to fail with NPE)
+    // `char[]` binds from any scalar, as text
+    @Test
+    public void testCharArrayFromNumberAndBoolean() throws Exception {
+        List<char[]> list = JSON.std.listOfFrom(char[].class, "[123, true]");
+        assertEquals(2, list.size());
+        assertArrayEquals("123".toCharArray(), list.get(0));
+        assertArrayEquals("true".toCharArray(), list.get(1));
+    }
+
+    // `char[]` binds from a scalar, so an Array is an error (used to fail with NPE)
     @Test
     public void testCharArrayFromArray() {
         JSONObjectException e = assertThrows(JSONObjectException.class,
                 () -> JSON.std.beanFrom(PrimitiveArrays.class, a2q("{'chars':['a']}")));
-        verifyException(e, "Can only bind `char[]` from String value");
+        verifyException(e, "Can only bind `char[]` from scalar value");
+        verifyException(e, "line: 1, column: 10");
         e = assertThrows(JSONObjectException.class,
                 () -> JSON.std.listOfFrom(char[].class, a2q("[['a']]")));
-        verifyException(e, "Can only bind `char[]` from String value");
+        verifyException(e, "Can only bind `char[]` from scalar value");
     }
 }
