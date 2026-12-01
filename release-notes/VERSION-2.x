@@ -16,6 +16,8 @@ Modules:
 #226: Reading `List<int[]>` or `int[][]` fails on `null` elements, misleading
   error for scalar elements
  (fix contributed by @david-d25)
+#227: Add regression coverage for null `char[]` elements and unexpected JSON tokens
+  (tests contributed by @yumingjs)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
 #237: Read `null` as `null` for `Byte`, `Short` and `Character`; fail on
