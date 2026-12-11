@@ -75,7 +75,7 @@ jobs:
         CI_DEPLOY_USERNAME: ${{ secrets.CENTRAL_DEPLOY_USERNAME }}
         CI_DEPLOY_PASSWORD: ${{ secrets.CENTRAL_DEPLOY_PASSWORD }}
         # MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
-      run: ./mvnw -B -q -ff -DskipTests -ntp source:jar deploy
+      run: ./mvnw -B -q -ff -DskipTests -ntp -Dcyclonedx.skip=true source:jar deploy
     - name: Generate code coverage
       if: ${{ github.event_name != 'pull_request' && matrix.java_version == '17' }}
       run: ./mvnw -B -q -ff -ntp jacoco:report
