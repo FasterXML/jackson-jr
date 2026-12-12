@@ -18,6 +18,9 @@ Modules:
  (fix contributed by @david-d25)
 #227: Add regression coverage for null `char[]` elements and unexpected JSON tokens
   (tests contributed by @yumingjs)
+#228: Reading `List<Integer>` or `List<String>` silently returns wrong result
+  when an element is an array or object
+ (fix contributed by @barthollomew)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
 #237: Read `null` as `null` for `Byte`, `Short` and `Character`; fail on
