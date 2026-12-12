@@ -16,6 +16,9 @@ Modules:
 #226: Reading `List<int[]>` or `int[][]` fails on `null` elements, misleading
   error for scalar elements
  (fix contributed by @david-d25)
+#228: Reading `List<Integer>` or `List<String>` silently returns wrong result
+  when an element is an array or object
+ (fix contributed by @barthollomew)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
 #237: Read `null` as `null` for `Byte`, `Short` and `Character`; fail on
@@ -56,6 +59,9 @@ No changes since 3.1
 #226: Reading `List<int[]>` or `int[][]` fails on `null` elements, misleading
   error for scalar elements
  (fix contributed by @david-d25)
+#228: Reading `List<Integer>` or `List<String>` silently returns wrong result
+  when an element is an array or object
+ (fix contributed by @barthollomew)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
 #237: Read `null` as `null` for `Byte`, `Short` and `Character`; fail on

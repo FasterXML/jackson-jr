@@ -113,3 +113,9 @@ David (@david-d25)
   `Character`; fail on out-of-range `byte` and `short` values
  (2.24.0)
 
+Nathan Nguyen (@barthollomew)
+
+* Contributed fix for #228: Reading `List<Integer>` or `List<String>` silently
+  returns wrong result when an element is an array or object
+ (2.24.0)
+
