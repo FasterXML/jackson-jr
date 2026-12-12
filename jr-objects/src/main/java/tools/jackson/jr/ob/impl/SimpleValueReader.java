@@ -130,14 +130,24 @@ public class SimpleValueReader extends ValueReader
         case SER_TREE_NODE:
             return reader.readTree();
 
-        // Textual types, related:
-        case SER_STRING:
-        case SER_CHARACTER_SEQUENCE:
-            return p.getValueAsString();
         case SER_CHAR_ARRAY:
             return _readCharArray(p);
         case SER_BYTE_ARRAY:
             return _readBinary(p);
+        }
+
+        if (_typeId != SER_CALENDAR && _typeId != SER_DATE) {
+            JsonToken t = p.currentToken();
+            if (t == null || !t.isScalarValue()) {
+                throw JSONObjectException.from(p,
+                        "Can not create a `"+_valueTypeDesc()+"` instance out of "+_tokenDesc(p, t));
+            }
+        }
+
+        switch (_typeId) {
+        case SER_STRING:
+        case SER_CHARACTER_SEQUENCE:
+            return p.getValueAsString();
 
         // Number types:
             
