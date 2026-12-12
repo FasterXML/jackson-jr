@@ -36,6 +36,14 @@ public class ReadSimpleTest extends TestBase
         public Date value;
     }
 
+    static class IntListWrapper {
+        public List<Integer> values;
+    }
+
+    static class StringListWrapper {
+        public List<String> values;
+    }
+
     /*
     /**********************************************************************
     /* Tests for arrays
@@ -388,6 +396,48 @@ public class ReadSimpleTest extends TestBase
             fail("Should not pass");
         } catch (JSONObjectException e) {
             verifyException(e, "No content to map due to end-of-input");
+        }
+    }
+
+    @Test
+    public void testStructuralTokenForScalarListElements() throws Exception {
+        JSONObjectException e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.listOfFrom(Integer.class, "[[1,2],[3]]"));
+        verifyException(e, "Can not create a `java.lang.Integer` instance out of JSON Array");
+
+        e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.listOfFrom(String.class, "[[1,2],[3]]"));
+        verifyException(e, "Can not create a `java.lang.String` instance out of JSON Array");
+
+        e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.listOfFrom(String.class, "[[1],\"x\"]"));
+        verifyException(e, "Can not create a `java.lang.String` instance out of JSON Array");
+
+        e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.beanFrom(StringListWrapper.class, a2q("{'values':[{'a':1}]}")));
+        verifyException(e, "Can not create a `java.lang.String` instance out of JSON Object");
+
+        e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.beanFrom(IntListWrapper.class, a2q("{'values':[{'a':1}]}")));
+        verifyException(e, "Can not create a `java.lang.Integer` instance out of JSON Object");
+
+        e = assertThrows(JSONObjectException.class,
+                () -> JSON.std.beanFrom(IntListWrapper.class, a2q("{'values':[[1]]}")));
+        verifyException(e, "Can not create a `java.lang.Integer` instance out of JSON Array");
+    }
+
+    @Test
+    public void testStructuralTokenForScalarTypes() throws Exception {
+        for (Class<?> type : new Class<?>[] {
+                String.class, Integer.class, Long.class, Double.class, Float.class,
+                Byte.class, Short.class, Character.class, URI.class, File.class, UUID.class }) {
+            JSONObjectException e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.beanFrom(type, "[]"));
+            verifyException(e, "Can not create a `" + type.getCanonicalName() + "` instance out of JSON Array");
+
+            e = assertThrows(JSONObjectException.class,
+                    () -> JSON.std.beanFrom(type, "{}"));
+            verifyException(e, "Can not create a `" + type.getCanonicalName() + "` instance out of JSON Object");
         }
     }
 }
