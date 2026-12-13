@@ -11,6 +11,10 @@ Modules:
 === Releases ===
 ------------------------------------------------------------------------
 
+2.23.1 (12-Dec-2026)
+
+No changes since 2.23.0
+
 2.23.0 (07-Nov-2026)
 
 #223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
