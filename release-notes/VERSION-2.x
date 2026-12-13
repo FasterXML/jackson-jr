@@ -25,6 +25,10 @@ Modules:
   out-of-range `byte` and `short` values
  (fix contributed by @david-d25)
 
+2.23.1 (12-Dec-2026)
+
+No changes since 2.23.0
+
 2.23.0 (07-Nov-2026)
 
 #223: Reading `List<List<X>>` or `List<String[]>` never returns when an element
@@ -39,6 +43,7 @@ Modules:
 
 No changes since 2.21
 
+2.21.10 (12-Dec-2026)
 2.21.9 (24-Nov-2026)
 2.21.8 (17-Oct-2026)
 2.21.7 (21-Sep-2026)
@@ -91,6 +96,7 @@ No changes since 2.19.0
 - Update Retrofit2 dep from 2.9 to 2.11
 - Fix `retrofit2` module deps to Retrofit/OkHttp libraries
 
+2.18.13 (12-Dec-2026)
 2.18.12 (17-Oct-2026)
 2.18.11 (20-Sep-2026)
 2.18.10 (15-Aug-2026)
