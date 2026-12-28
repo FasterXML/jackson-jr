@@ -12,6 +12,7 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
 import tools.jackson.core.*;
+import tools.jackson.core.exc.InputCoercionException;
 
 import tools.jackson.jr.ob.JSONObjectException;
 import tools.jackson.jr.ob.api.ValueReader;
@@ -129,14 +130,24 @@ public class SimpleValueReader extends ValueReader
         case SER_TREE_NODE:
             return reader.readTree();
 
-        // Textual types, related:
+        case SER_CHAR_ARRAY:
+            return _readCharArray(p);
+        case SER_BYTE_ARRAY:
+            return _readBinary(p);
+        }
+
+        if (_typeId != SER_CALENDAR && _typeId != SER_DATE) {
+            JsonToken t = p.currentToken();
+            if (t == null || !t.isScalarValue()) {
+                throw JSONObjectException.from(p,
+                        "Can not create a `"+_valueTypeDesc()+"` instance out of "+_tokenDesc(p, t));
+            }
+        }
+
+        switch (_typeId) {
         case SER_STRING:
         case SER_CHARACTER_SEQUENCE:
             return p.getValueAsString();
-        case SER_CHAR_ARRAY:
-            return p.getValueAsString().toCharArray();
-        case SER_BYTE_ARRAY:
-            return _readBinary(p);
 
         // Number types:
             
@@ -154,10 +165,18 @@ public class SimpleValueReader extends ValueReader
             return p.getValueAsDouble();
 
         case SER_NUMBER_BYTE:
-            return (byte) p.getValueAsInt();
-            
+            // `Byte` and `Short` share their type id with the primitives, so
+            // only the class tells whether `null` is a valid value
+            if (p.hasToken(JsonToken.VALUE_NULL) && !_valueType.isPrimitive()) {
+                return null;
+            }
+            return _readByte(p);
+
         case SER_NUMBER_SHORT:
-            return (short) p.getValueAsInt();
+            if (p.hasToken(JsonToken.VALUE_NULL) && !_valueType.isPrimitive()) {
+                return null;
+            }
+            return _readShort(p);
         case SER_NUMBER_INTEGER_WRAPPER:
             if (p.hasToken(JsonToken.VALUE_NULL)) {
                 return null;
@@ -206,6 +225,9 @@ public class SimpleValueReader extends ValueReader
             break;
 
         case SER_CHAR:
+            if (p.hasToken(JsonToken.VALUE_NULL) && !_valueType.isPrimitive()) {
+                return null;
+            }
             {
                 String str = p.getValueAsString();
                 return (str == null || str.isEmpty()) ? ' ' : str.charAt(0);
@@ -294,21 +316,63 @@ public class SimpleValueReader extends ValueReader
     /**********************************************************************
      */
 
+    // @since 2.24
+    protected byte _readByte(JsonParser p) throws JacksonException {
+        int value = p.getValueAsInt();
+        // Same range as `JsonParser.getByteValue()`: values up to 255 are
+        // accepted too, since they also map to a unique `byte`
+        if (value < Byte.MIN_VALUE || value > 255) {
+            throw new InputCoercionException(p,
+                    String.format("Numeric value (%s) out of range of Java byte", p.getText()),
+                    p.currentToken(), Byte.TYPE);
+        }
+        return (byte) value;
+    }
+
+    // @since 2.24
+    protected short _readShort(JsonParser p) throws JacksonException {
+        int value = p.getValueAsInt();
+        if (value < Short.MIN_VALUE || value > Short.MAX_VALUE) {
+            throw new InputCoercionException(p,
+                    String.format("Numeric value (%s) out of range of Java short", p.getText()),
+                    p.currentToken(), Short.TYPE);
+        }
+        return (short) value;
+    }
+
     protected byte[] _readBinary(JsonParser p) throws JacksonException {
         // [jackson-jr#107]: should allow null
         if (p.hasToken(JsonToken.VALUE_NULL)) {
             return null;
         }
-        // For now (2.20) expect binary value (base64-encoded text or
-        // native binary):
-        if (p.hasToken(JsonToken.VALUE_STRING)
-                || p.hasToken(JsonToken.VALUE_STRING)) {
+        // Expect binary value: base64-encoded text, or native binary
+        // (embedded object that is a `byte[]`)
+        if (p.hasToken(JsonToken.VALUE_STRING)) {
             // [jackson-jr#107]: should allow base64-encoded binary
             return p.getBinaryValue();
         }
-        throw new JSONObjectException(
+        if (p.hasToken(JsonToken.VALUE_EMBEDDED_OBJECT)) {
+            Object ob = p.getEmbeddedObject();
+            if (ob instanceof byte[]) {
+                return (byte[]) ob;
+            }
+        }
+        throw JSONObjectException.from(p,
                 "Can only bind `byte[]` from Binary value (base64-encoded String or native Binary); not from "+
                 _tokenDesc(p));
+    }
+
+    protected char[] _readCharArray(JsonParser p) throws JacksonException {
+        if (p.hasToken(JsonToken.VALUE_NULL)) {
+            return null;
+        }
+        // Any scalar value (String, Number, Boolean) is accepted as text
+        String str = p.getValueAsString();
+        if (str == null) {
+            throw JSONObjectException.from(p, "Can only bind `char[]` from scalar value"
+                    +" (String, Number or Boolean); not from "+_tokenDesc(p));
+        }
+        return str.toCharArray();
     }
 
     protected Path _readPath(JsonParser p) throws JacksonException {
@@ -323,10 +387,26 @@ public class SimpleValueReader extends ValueReader
         }
     }
 
-    protected int[] _readIntArray(JsonParser p) throws JacksonException
-    {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
+    /**
+     * Helper method for primitive array readers: if current token is
+     * {@code START_ARRAY}, advances to the first element and returns
+     * {@code true}; if it is {@code VALUE_NULL}, returns {@code false}
+     * (to indicate {@code null} array); otherwise throws exception.
+     */
+    protected boolean _startArray(JsonParser p) throws JacksonException {
+        if (p.isExpectedStartArrayToken()) {
             p.nextToken();
+            return true;
+        }
+        if (p.hasToken(JsonToken.VALUE_NULL)) {
+            return false;
+        }
+        throw JSONObjectException.from(p, "Unexpected token %s; should get START_ARRAY", p.currentToken());
+    }
+
+    protected int[] _readIntArray(JsonParser p) throws JacksonException {
+        if (!_startArray(p)) {
+            return null;
         }
 
         final IntStream.Builder builder = IntStream.builder();
@@ -348,7 +428,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `int` element of `int[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `int` element of `int[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -358,8 +438,8 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected long[] _readLongArray(JsonParser p) throws JacksonException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!_startArray(p)) {
+            return null;
         }
 
         final LongStream.Builder builder = LongStream.builder();
@@ -381,7 +461,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `long` element of `long[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `long` element of `long[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -401,8 +481,8 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected double[] _readDoubleArray(JsonParser p) throws JacksonException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!_startArray(p)) {
+            return null;
         }
 
         final DoubleStream.Builder builder = DoubleStream.builder();
@@ -423,7 +503,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `double` element of `double[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `double` element of `double[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -433,8 +513,8 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected boolean[] _readBooleanArray(JsonParser p) throws JacksonException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!_startArray(p)) {
+            return null;
         }
 
         int t = p.currentTokenId();
@@ -456,7 +536,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `boolean` element of `boolean[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `boolean` element of `boolean[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -466,8 +546,8 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected short[] _readShortArray(JsonParser p) throws JacksonException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!_startArray(p)) {
+            return null;
         }
 
         int t = p.currentTokenId();
@@ -484,12 +564,12 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_NUMBER_FLOAT:
             case JsonTokenId.ID_NUMBER_INT:
             case JsonTokenId.ID_NULL:
-                builder.add((short) p.getValueAsInt());
+                builder.add(_readShort(p));
                 break;
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `short` element of `short[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `short` element of `short[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();
@@ -499,8 +579,8 @@ public class SimpleValueReader extends ValueReader
     }
 
     protected float[] _readFloatArray(JsonParser p) throws JacksonException {
-        if (JsonToken.START_ARRAY.equals(p.currentToken())) {
-            p.nextToken();
+        if (!_startArray(p)) {
+            return null;
         }
 
         int t = p.currentTokenId();
@@ -522,7 +602,7 @@ public class SimpleValueReader extends ValueReader
             case JsonTokenId.ID_END_ARRAY:
                 break main_loop;
             default:
-                throw new JSONObjectException("Failed to bind `float` element of `float[]` from value: "+
+                throw JSONObjectException.from(p, "Failed to bind `float` element of `float[]` from value: "+
                         _tokenDesc(p));
             }
             p.nextToken();

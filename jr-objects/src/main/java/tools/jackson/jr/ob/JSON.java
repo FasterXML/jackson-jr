@@ -326,7 +326,17 @@ public class JSON
          *<p>
          * Feature is <b>disabled</b> by default.
          */
-        ACCEPT_CASE_INSENSITIVE_ENUMS(false, true)
+        ACCEPT_CASE_INSENSITIVE_ENUMS(false, true),
+
+        /**
+         * Report a cycle through a Java Bean or a simple tree container with a
+         * {@link JSONObjectException}. References shared by siblings are allowed.
+         * Cycles confined to Java maps, collections or arrays are not checked.
+         * Disabled by default.
+         *
+         * @since 3.4
+         */
+        FAIL_ON_CYCLIC_REFERENCES(false)
         ;
 
         /*
@@ -1422,7 +1432,7 @@ public class JSON
     
     @Override
     public void writeValue(JsonGenerator g, Object value) throws JacksonException {
-        write(value, g);
+        write(value, CycleDetector.forCallback(g));
     }
 
     /*
@@ -1436,8 +1446,7 @@ public class JSON
         if (_treeCodec == null) {
             _noTreeCodec("write TreeNode");
         }
-        // 15-Jan-2026, tatu: Ugly, but has to do
-        _treeCodec.writeTree(g, tree);
+        _treeCodec.writeTree(CycleDetector.forWrite(CycleDetector.forCallback(g), _features), tree);
     }
 
     /**
@@ -1494,7 +1503,7 @@ public class JSON
 
     protected JSONWriter _writerForOperation(JsonGenerator gen) {
         return _writer.perOperationInstance(_features,
-                _valueWriterLocator, _treeCodec, gen);
+                _valueWriterLocator, _treeCodec, CycleDetector.forWrite(gen, _features));
     }
 
     /*

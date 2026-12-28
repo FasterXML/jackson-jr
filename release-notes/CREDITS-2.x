@@ -106,4 +106,16 @@ David (@david-d25)
 * Contributed fix for #229: `JSON.beanFrom(Map.class, ...)` fails with
   `IndexOutOfBoundsException`
  (2.24.0)
+* Contributed fix for #226: Reading `List<int[]>` or `int[][]` fails on `null`
+  elements, misleading error for scalar elements
+ (2.24.0)
+* Contributed fix for #237: Read `null` as `null` for `Byte`, `Short` and
+  `Character`; fail on out-of-range `byte` and `short` values
+ (2.24.0)
+
+Nathan Nguyen (@barthollomew)
+
+* Contributed fix for #228: Reading `List<Integer>` or `List<String>` silently
+  returns wrong result when an element is an array or object
+ (2.24.0)
 

@@ -13,8 +13,21 @@ Modules:
 
 2.24.0 (not yet released)
 
+#226: Reading `List<int[]>` or `int[][]` fails on `null` elements, misleading
+  error for scalar elements
+ (fix contributed by @david-d25)
+#228: Reading `List<Integer>` or `List<String>` silently returns wrong result
+  when an element is an array or object
+ (fix contributed by @barthollomew)
 #229: `JSON.beanFrom(Map.class, ...)` fails with `IndexOutOfBoundsException`
  (fix contributed by @david-d25)
+#237: Read `null` as `null` for `Byte`, `Short` and `Character`; fail on
+  out-of-range `byte` and `short` values
+ (fix contributed by @david-d25)
+
+2.23.1 (12-Dec-2026)
+
+No changes since 2.23.0
 
 2.23.0 (07-Nov-2026)
 
@@ -30,6 +43,7 @@ Modules:
 
 No changes since 2.21
 
+2.21.10 (12-Dec-2026)
 2.21.9 (24-Nov-2026)
 2.21.8 (17-Oct-2026)
 2.21.7 (21-Sep-2026)
@@ -82,6 +96,7 @@ No changes since 2.19.0
 - Update Retrofit2 dep from 2.9 to 2.11
 - Fix `retrofit2` module deps to Retrofit/OkHttp libraries
 
+2.18.13 (12-Dec-2026)
 2.18.12 (17-Oct-2026)
 2.18.11 (20-Sep-2026)
 2.18.10 (15-Aug-2026)
