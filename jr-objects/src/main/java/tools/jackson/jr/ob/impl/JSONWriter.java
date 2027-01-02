@@ -791,6 +791,20 @@ public class JSONWriter
 
     public void writeBeanValue(BeanPropertyWriter[] props, Object bean) throws JacksonException
     {
+        if (_generator instanceof CycleDetector tracker) {
+            tracker.enter(bean);
+            try {
+                _writeBeanValue(props, bean);
+            } finally {
+                tracker.leave(bean);
+            }
+        } else {
+            _writeBeanValue(props, bean);
+        }
+    }
+
+    private void _writeBeanValue(BeanPropertyWriter[] props, Object bean)
+    {
         _generator.writeStartObject(bean);
         int i = 0;
         int left = props.length;

@@ -4,6 +4,7 @@ import java.util.*;
 
 import tools.jackson.core.*;
 import tools.jackson.jr.ob.JSONObjectException;
+import tools.jackson.jr.ob.impl.CycleDetector;
 
 /**
  * {@link TreeCodec} implementation that can build "simple", immutable
@@ -89,6 +90,13 @@ public class JacksonJrsTreeCodec implements TreeCodec
     {
         if (treeNode == null) {
             g.writeNull();
+        } else if (g instanceof CycleDetector tracker && treeNode.isContainer()) {
+            tracker.enter(treeNode);
+            try {
+                ((JrsValue) treeNode).write(g, this);
+            } finally {
+                tracker.leave(treeNode);
+            }
         } else {
             ((JrsValue) treeNode).write(g, this);
         }
